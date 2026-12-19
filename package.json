@@ -1,0 +1,74 @@
+{
+  "name": "@webship-js/elementor-steps",
+  "version": "2.0.0",
+  "description": "Cucumber step definitions for sites built with the Elementor page builder on WordPress (the free plugin), a plugin for webship-js (Playwright and Cucumber): opening a page in the builder, the widgets panel (search, add by dragging into the page, select, the Content, Style and Advanced tabs and their controls), duplicate and delete, undo and the history, the responsive modes, the page settings, saving a draft, publishing and the preview, saved templates and the template library, the site settings, the role manager, and the front end of the free widgets (tabs, accordion, counter, progress bar, alert, icon list, image carousel). It brings @webship-js/wordpress-steps along for the login and the administration area.",
+  "main": "tests/step-definitions/elementor-defaults.js",
+  "files": [
+    "tests/step-definitions/",
+    "tests/features/",
+    "site/",
+    ".github/scripts/build-ddev-site.sh",
+    "assets/logo.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "cucumber-js --config cucumber.js",
+    "test:dry": "cucumber-js --config cucumber.js --dry-run",
+    "test:examples": "node tests/check-examples.js",
+    "test:paths": "node tests/check-paths.js",
+    "test:must-fail": "node tests/check-must-fail.js",
+    "test:chromium": "BROWSER=chromium cucumber-js --config cucumber.js",
+    "test:firefox": "BROWSER=firefox cucumber-js --config cucumber.js",
+    "test:webkit": "BROWSER=webkit cucumber-js --config cucumber.js",
+    "test:headed": "HEADLESS=false cucumber-js --config cucumber.js",
+    "generate-reports": "generate-reports",
+    "test:fast": "SLOW_MO=0 cucumber-js --config cucumber.js"
+  },
+  "keywords": [
+    "webship-js",
+    "elementor",
+    "wordpress",
+    "page-builder",
+    "cucumber",
+    "cucumber-js",
+    "playwright",
+    "bdd",
+    "gherkin",
+    "step-definitions",
+    "e2e-testing"
+  ],
+  "author": "Webship.co",
+  "funding": {
+    "type": "individual",
+    "url": "https://webship.co/sponsor"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webship/elementor-steps.git"
+  },
+  "bugs": {
+    "url": "https://github.com/webship/elementor-steps/issues"
+  },
+  "homepage": "https://github.com/webship/elementor-steps#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">= 24.0"
+  },
+  "dependencies": {
+    "@webship-js/wordpress-steps": "^2.3.2"
+  },
+  "peerDependencies": {
+    "webship-js": "^2.0.21"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.0",
+    "webship-js": "^2.0.21"
+  },
+  "overrides": {
+    "@cucumber/cucumber": "^12"
+  }
+}
