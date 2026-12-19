@@ -171,6 +171,8 @@ async function requireBuilder(world) {
       hint: 'Open a page in it first: When I open the page "Widgets" in the builder.',
     });
   }
+  // A promotion the builder opened since the last step would catch this step's clicks.
+  await dismissPromotion(world, 0);
 }
 
 /**
@@ -195,6 +197,28 @@ async function waitForBuilder(world) {
     });
   }
   await takeOver(world);
+  await dismissPromotion(world);
+}
+
+/**
+ * The builder can open a promotion of its own over the page on a later visit
+ * (an offer of its AI assistant, a new feature): a dialog the scenario did not
+ * ask for, which catches every click. The step closes it with its own close
+ * button, as a person would, and says so on the console. A dialog the scenario
+ * opened (the template library, a question) is not a promotion: those have
+ * steps of their own.
+ *
+ * @param {object} world
+ */
+async function dismissPromotion(world, wait = 1500) {
+  const dialog = world.page.locator('.MuiDialog-root [role="dialog"]:visible').first();
+  if (!(await eventually(async () => (await dialog.count()) > 0, wait))) return;
+  const close = dialog.getByRole('button', { name: /^close$/i }).first();
+  if (!(await close.count())) return;
+  const heading = clean(await dialog.locator('h1, h2, h3, h4, h5, h6').first().innerText().catch(() => '')).slice(0, 80);
+  await close.click();
+  await dialog.waitFor({ state: 'hidden', timeout: WAIT }).catch(() => {});
+  console.warn(`[elementor-steps] The builder showed a promotion ("${heading}"); it was closed.`);
 }
 
 /**

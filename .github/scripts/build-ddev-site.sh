@@ -101,6 +101,8 @@ ddev wp option update elementor_onboarded 1 > /dev/null
 ddev wp option update elementor_tracker_notice 1 > /dev/null
 ddev wp option update elementor_allow_tracking no > /dev/null
 ddev wp option delete elementor_onboarding_pending > /dev/null || true
+# Its AI assistant's promotion, which it shows once per site on a later visit of the builder, marked as seen.
+ddev wp option update elementor_angie_guide_auto_shown yes > /dev/null
 # The role manager keeps contributors out of the builder: the refusal the suite checks.
 ddev wp option update elementor_exclude_user_roles '["contributor"]' --format=json > /dev/null
 
