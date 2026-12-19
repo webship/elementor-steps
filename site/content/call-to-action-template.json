@@ -1,0 +1,35 @@
+{
+ "post_type": "elementor_library",
+ "post_title": "Call to action",
+ "post_status": "publish",
+ "author": "administrator",
+ "document": "section",
+ "elements": [
+  {
+   "id": "0a1002b",
+   "elType": "container",
+   "settings": {},
+   "elements": [
+    {
+     "id": "0a10029",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Ready to start?"
+     },
+     "elements": []
+    },
+    {
+     "id": "0a1002a",
+     "elType": "widget",
+     "widgetType": "button",
+     "settings": {
+      "text": "Contact us"
+     },
+     "elements": []
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

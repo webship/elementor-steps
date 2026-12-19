@@ -1,0 +1,44 @@
+{
+ "post_type": "page",
+ "post_title": "Builder Playground",
+ "post_status": "publish",
+ "author": "administrator",
+ "document": "wp-page",
+ "elements": [
+  {
+   "id": "0a10028",
+   "elType": "container",
+   "settings": {},
+   "elements": [
+    {
+     "id": "0a10025",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Playground heading"
+     },
+     "elements": []
+    },
+    {
+     "id": "0a10026",
+     "elType": "widget",
+     "widgetType": "text-editor",
+     "settings": {
+      "editor": "<p>Playground text.</p>"
+     },
+     "elements": []
+    },
+    {
+     "id": "0a10027",
+     "elType": "widget",
+     "widgetType": "button",
+     "settings": {
+      "text": "Playground button"
+     },
+     "elements": []
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

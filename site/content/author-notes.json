@@ -1,0 +1,26 @@
+{
+ "post_type": "post",
+ "post_title": "Author notes",
+ "post_status": "publish",
+ "author": "author",
+ "document": "wp-post",
+ "elements": [
+  {
+   "id": "0a1002d",
+   "elType": "container",
+   "settings": {},
+   "elements": [
+    {
+     "id": "0a1002c",
+     "elType": "widget",
+     "widgetType": "text-editor",
+     "settings": {
+      "editor": "<p>Notes written by the author with the builder.</p>"
+     },
+     "elements": []
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}
