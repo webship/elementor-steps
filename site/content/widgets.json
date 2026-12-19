@@ -1,0 +1,337 @@
+{
+ "post_type": "page",
+ "post_title": "Widgets",
+ "post_status": "publish",
+ "author": "administrator",
+ "document": "wp-page",
+ "elements": [
+  {
+   "id": "0a10003",
+   "elType": "container",
+   "settings": {},
+   "elements": [
+    {
+     "id": "0a10001",
+     "elType": "widget",
+     "widgetType": "heading",
+     "settings": {
+      "title": "Widgets",
+      "header_size": "h2"
+     },
+     "elements": []
+    },
+    {
+     "id": "0a10002",
+     "elType": "widget",
+     "widgetType": "text-editor",
+     "settings": {
+      "editor": "<p>The free widgets of the page builder, as a visitor sees them.</p>"
+     },
+     "elements": []
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "0a1000e",
+   "elType": "container",
+   "settings": {},
+   "elements": [
+    {
+     "id": "0a10007",
+     "elType": "widget",
+     "widgetType": "nested-tabs",
+     "settings": {
+      "tabs": [
+       {
+        "tab_title": "Overview",
+        "_id": "0a10004"
+       },
+       {
+        "tab_title": "Features",
+        "_id": "0a10005"
+       },
+       {
+        "tab_title": "Pricing",
+        "_id": "0a10006"
+       }
+      ]
+     },
+     "elements": [
+      {
+       "id": "0a10009",
+       "elType": "container",
+       "settings": {
+        "_title": "Overview",
+        "content_width": "full"
+       },
+       "elements": [
+        {
+         "id": "0a10008",
+         "elType": "widget",
+         "widgetType": "text-editor",
+         "settings": {
+          "editor": "<p>Everything a small team needs.</p>"
+         },
+         "elements": []
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "0a1000b",
+       "elType": "container",
+       "settings": {
+        "_title": "Features",
+        "content_width": "full"
+       },
+       "elements": [
+        {
+         "id": "0a1000a",
+         "elType": "widget",
+         "widgetType": "text-editor",
+         "settings": {
+          "editor": "<p>Drag, drop and publish.</p>"
+         },
+         "elements": []
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "0a1000d",
+       "elType": "container",
+       "settings": {
+        "_title": "Pricing",
+        "content_width": "full"
+       },
+       "elements": [
+        {
+         "id": "0a1000c",
+         "elType": "widget",
+         "widgetType": "text-editor",
+         "settings": {
+          "editor": "<p>Free for every site.</p>"
+         },
+         "elements": []
+        }
+       ],
+       "isInner": true
+      }
+     ]
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "0a10019",
+   "elType": "container",
+   "settings": {},
+   "elements": [
+    {
+     "id": "0a10012",
+     "elType": "widget",
+     "widgetType": "nested-accordion",
+     "settings": {
+      "items": [
+       {
+        "item_title": "Shipping",
+        "_id": "0a1000f"
+       },
+       {
+        "item_title": "Returns",
+        "_id": "0a10010"
+       },
+       {
+        "item_title": "Support",
+        "_id": "0a10011"
+       }
+      ],
+      "default_state": "all_collapsed"
+     },
+     "elements": [
+      {
+       "id": "0a10014",
+       "elType": "container",
+       "settings": {
+        "_title": "Shipping",
+        "content_width": "full"
+       },
+       "elements": [
+        {
+         "id": "0a10013",
+         "elType": "widget",
+         "widgetType": "text-editor",
+         "settings": {
+          "editor": "<p>Orders leave within two days.</p>"
+         },
+         "elements": []
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "0a10016",
+       "elType": "container",
+       "settings": {
+        "_title": "Returns",
+        "content_width": "full"
+       },
+       "elements": [
+        {
+         "id": "0a10015",
+         "elType": "widget",
+         "widgetType": "text-editor",
+         "settings": {
+          "editor": "<p>Returns are free for thirty days.</p>"
+         },
+         "elements": []
+        }
+       ],
+       "isInner": true
+      },
+      {
+       "id": "0a10018",
+       "elType": "container",
+       "settings": {
+        "_title": "Support",
+        "content_width": "full"
+       },
+       "elements": [
+        {
+         "id": "0a10017",
+         "elType": "widget",
+         "widgetType": "text-editor",
+         "settings": {
+          "editor": "<p>Write to us any day of the week.</p>"
+         },
+         "elements": []
+        }
+       ],
+       "isInner": true
+      }
+     ]
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "0a1001c",
+   "elType": "container",
+   "settings": {},
+   "elements": [
+    {
+     "id": "0a1001a",
+     "elType": "widget",
+     "widgetType": "counter",
+     "settings": {
+      "title": "Projects finished",
+      "starting_number": 0,
+      "ending_number": 250,
+      "suffix": "+",
+      "duration": 1500
+     },
+     "elements": []
+    },
+    {
+     "id": "0a1001b",
+     "elType": "widget",
+     "widgetType": "progress",
+     "settings": {
+      "title": "Design",
+      "inner_text": "Design work",
+      "percent": {
+       "unit": "%",
+       "size": 75,
+       "sizes": []
+      }
+     },
+     "elements": []
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "0a1001e",
+   "elType": "container",
+   "settings": {},
+   "elements": [
+    {
+     "id": "0a1001d",
+     "elType": "widget",
+     "widgetType": "alert",
+     "settings": {
+      "alert_type": "warning",
+      "alert_title": "Planned maintenance",
+      "alert_description": "The site is read only on Sunday morning."
+     },
+     "elements": []
+    }
+   ],
+   "isInner": false
+  },
+  {
+   "id": "0a10024",
+   "elType": "container",
+   "settings": {},
+   "elements": [
+    {
+     "id": "0a10021",
+     "elType": "widget",
+     "widgetType": "icon-list",
+     "settings": {
+      "icon_list": [
+       {
+        "text": "Read the guide",
+        "link": {
+         "url": "/sample-page/",
+         "is_external": "",
+         "nofollow": ""
+        },
+        "selected_icon": {
+         "value": "fas fa-check",
+         "library": "fa-solid"
+        },
+        "_id": "0a1001f"
+       },
+       {
+        "text": "Free updates",
+        "selected_icon": {
+         "value": "fas fa-check",
+         "library": "fa-solid"
+        },
+        "_id": "0a10020"
+       }
+      ]
+     },
+     "elements": []
+    },
+    {
+     "id": "0a10022",
+     "elType": "widget",
+     "widgetType": "button",
+     "settings": {
+      "text": "Get started",
+      "link": {
+       "url": "/sample-page/",
+       "is_external": "",
+       "nofollow": ""
+      }
+     },
+     "elements": []
+    },
+    {
+     "id": "0a10023",
+     "elType": "widget",
+     "widgetType": "icon-box",
+     "settings": {
+      "title_text": "Fast pages",
+      "description_text": "Pages load quickly on every device."
+     },
+     "elements": []
+    }
+   ],
+   "isInner": false
+  }
+ ]
+}

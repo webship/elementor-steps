@@ -1,0 +1,8 @@
+{
+ "post_type": "post",
+ "post_title": "Contributor draft",
+ "post_status": "draft",
+ "author": "contributor",
+ "document": null,
+ "content": "A draft of the contributor, written without the builder."
+}
