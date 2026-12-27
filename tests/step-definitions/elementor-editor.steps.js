@@ -15,7 +15,7 @@
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { friendly } = require('webship-js/tests/step-definitions/webship');
 const {
-  WAIT,
+  WAITS,
   settle,
   navigate,
   supplied,
@@ -86,7 +86,7 @@ When(/^(?:I |we )*open the (page|post) "([^"]*)" in the (?:page )?builder$/, asy
   const link = row.locator('a[href*="action=elementor"]').first();
   if (await row.count() && await link.count()) {
     await row.hover();
-    await Promise.all([this.page.waitForURL(/action=elementor/, { timeout: WAIT }), link.click()]);
+    await Promise.all([this.page.waitForURL(/action=elementor/, { timeout: WAITS.page }), link.click()]);
   } else {
     await navigate(this, `/wp-admin/post.php?post=${id}&action=elementor`);
   }
@@ -145,7 +145,7 @@ Then(/^(?:I |we )*should( not)* see the (?:page )?builder(?: editing "([^"]*)")?
   await waitForBuilder(this);
   if (supplied(title)) {
     const bar = topBar(this).getByRole('button', { name: new RegExp(`^\\s*${clean(title).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i') });
-    if (!(await eventually(async () => (await bar.count()) > 0, 5000))) {
+    if (!(await eventually(async () => (await bar.count()) > 0, WAITS.lookup))) {
       const docTitle = await this.page.evaluate(() => (window.elementor && window.elementor.documents.getCurrent().container.settings.get('post_title')) || document.title);
       throw friendly({ message: `Expected the builder to edit "${title}", but it edits "${clean(docTitle)}".`, hint: 'The name of the page shows in the middle of the top bar.' });
     }
@@ -165,7 +165,7 @@ Then(/^(?:I |we )*should( not)* see the (?:page )?builder(?: editing "([^"]*)")?
 When(/^(?:I |we )*(?:exit|leave) the (?:page )?builder$/, async function () {
   await requireBuilder(this);
   await Promise.all([
-    this.page.waitForURL((url) => !/action=elementor/.test(String(url)), { timeout: WAIT }),
+    this.page.waitForURL((url) => !/action=elementor/.test(String(url)), { timeout: WAITS.page }),
     builderMenu(this, 'Exit to WordPress'),
   ]);
   await settle(this);
@@ -179,7 +179,7 @@ When(/^(?:I |we )*(?:exit|leave) the (?:page )?builder$/, async function () {
 async function openWidgetsPanel(world) {
   if ((await world.page.locator('#elementor-panel-elements-search-input:visible').count()) === 0) {
     await topBar(world).getByRole('button', { name: 'Add Element' }).click();
-    await world.page.locator('#elementor-panel-elements-search-input').waitFor({ state: 'visible', timeout: 10000 });
+    await world.page.locator('#elementor-panel-elements-search-input').waitFor({ state: 'visible', timeout: WAITS.step });
   }
 }
 
@@ -282,11 +282,11 @@ When(/^(?:I |we )*add the "([^"]*)" widget(?: from the "([^"]*)" group)? to the 
   const target = preview(this).locator('#elementor-add-new-section .elementor-add-section-drag-title, #elementor-add-new-section .elementor-add-section-inner').first();
   await target.scrollIntoViewIfNeeded();
   await buttons[0].dragTo(target);
-  const added = await eventually(async () => (await preview(this).locator('[data-widget_type]').count()) > before, 10000);
+  const added = await eventually(async () => (await preview(this).locator('[data-widget_type]').count()) > before, WAITS.step);
   if (!added) {
     throw friendly({ message: `The "${name}" widget was dragged into the page, but the page holds no new widget. It holds: ${listed(await widgetsOnPage(this))}.`, hint: 'The drop area is the "Drag widget here" box at the end of the page; a dialog over the builder can catch the drop.' });
   }
-  await this.page.locator('#elementor-panel-header-title', { hasText: /^Edit /i }).waitFor({ timeout: 10000 }).catch(() => {});
+  await this.page.locator('#elementor-panel-header-title', { hasText: /^Edit /i }).waitFor({ timeout: WAITS.step }).catch(() => {});
 });
 
 /**
@@ -310,10 +310,10 @@ When(/^(?:I |we )*select the "([^"]*)" widget(?: with "([^"]*)")?$/, async funct
   const handle = widget.locator('.elementor-editor-element-edit').first();
   if (await handle.isVisible().catch(() => false)) await handle.click().catch(() => {});
   // The handle shows while the pointer is over the widget; a click on the widget itself selects it too.
-  if (!(await eventually(async () => (await editing().count()) > 0, 3000))) await widget.click({ position: { x: 20, y: 10 } });
+  if (!(await eventually(async () => (await editing().count()) > 0, WAITS.brief))) await widget.click({ position: { x: 20, y: 10 } });
   try {
-    await editing().waitFor({ timeout: 10000 });
-    await eventually(async () => widget.evaluate((w) => w.classList.contains('elementor-element-editable')), 5000);
+    await editing().waitFor({ timeout: WAITS.step });
+    await eventually(async () => widget.evaluate((w) => w.classList.contains('elementor-element-editable')), WAITS.lookup);
   } catch (err) {
     throw friendly({ message: `The "${name}" widget was clicked, but the panel shows "${await panelTitle(this)}", not its settings.`, cause: err, hint: 'Close any dialog over the builder first.' });
   }
@@ -332,7 +332,7 @@ When(/^(?:I |we )*select the "([^"]*)" widget(?: with "([^"]*)")?$/, async funct
 Then(/^the panel should (?:edit the "([^"]*)" widget|show "([^"]*)")$/, async function (widget, view) {
   await requireBuilder(this);
   const wanted = supplied(widget) ? `Edit ${widget}` : view;
-  const ok = await eventually(async () => same(await panelTitle(this), wanted), 10000);
+  const ok = await eventually(async () => same(await panelTitle(this), wanted), WAITS.step);
   if (!ok) throw friendly({ message: `Expected the panel to show "${wanted}", but it shows "${await panelTitle(this)}".`, hint: 'The title at the top of the panel names what it shows.' });
 });
 
@@ -354,7 +354,7 @@ When(/^(?:I |we )*open the "([^"]*)" tab of the panel$/, async function (name) {
     throw friendly({ message: `The panel has no "${name}" tab. It has: ${listed(await tabs.allInnerTexts())}.`, hint: 'A widget\'s panel has "Content", "Style" and "Advanced"; select the widget first.' });
   }
   await tab.click();
-  await eventually(async () => tab.evaluate((t) => t.classList.contains('elementor-active')), 5000);
+  await eventually(async () => tab.evaluate((t) => t.classList.contains('elementor-active')), WAITS.lookup);
 });
 
 /**
@@ -375,7 +375,7 @@ When(/^(?:I |we )*open the "([^"]*)" section of the panel$/, async function (nam
     throw friendly({ message: `The panel's open tab has no "${name}" section. It has: ${listed(await sections.allInnerTexts())}.`, hint: 'Sections belong to a tab: open the tab first (When I open the "Advanced" tab of the panel).' });
   }
   if (!(await section.evaluate((s) => s.classList.contains('elementor-open')))) await section.locator('.elementor-panel-heading, button').first().click();
-  await eventually(async () => section.evaluate((s) => s.classList.contains('elementor-open')), 5000);
+  await eventually(async () => section.evaluate((s) => s.classList.contains('elementor-open')), WAITS.lookup);
 });
 
 /**
@@ -413,7 +413,7 @@ When(/^(?:I |we )*set the "([^"]*)" control to "([^"]*)"$/, async function (labe
     if (!/^(on|off|yes|no|true|false|show|hide)$/i.test(value)) throw friendly({ message: `The "${label}" control is a switch: set it to "on" or "off", not "${value}".`, hint: 'For example: When I set the "Hide Title" control to "on".' });
     const input = ctrl.locator('input[type="checkbox"]').first();
     if ((await input.isChecked()) !== want) await ctrl.locator('.elementor-switch').first().click();
-    await eventually(async () => (await input.isChecked()) === want, 3000);
+    await eventually(async () => (await input.isChecked()) === want, WAITS.brief);
   } else if (type === 'wysiwyg') {
     const frame = ctrl.frameLocator('iframe').first();
     if (await ctrl.locator('iframe').count()) {
@@ -453,7 +453,7 @@ Then(/^the "([^"]*)" control should be "([^"]*)"$/, async function (label, value
     return ctrl.locator('input, textarea').first().inputValue();
   };
   let now = '';
-  const ok = await eventually(async () => { now = await read(); return same(now, value); }, 5000);
+  const ok = await eventually(async () => { now = await read(); return same(now, value); }, WAITS.lookup);
   if (!ok) throw friendly({ message: `Expected the "${label}" control to be "${value}", but it is "${clean(now)}".`, hint: 'The panel shows the selected widget\'s controls: select the widget first.' });
 });
 
@@ -474,7 +474,7 @@ Then(/^the "([^"]*)" control should be "([^"]*)"$/, async function (label, value
 Then(/^the page should have (\d+) "([^"]*)" widgets?$/, async function (count, name) {
   const { locator } = await widgets(this, name);
   const wanted = Number(count);
-  const ok = await eventually(async () => (await locator.count()) === wanted, 10000);
+  const ok = await eventually(async () => (await locator.count()) === wanted, WAITS.step);
   if (!ok) throw friendly({ message: `Expected ${wanted} "${name}" widget(s) on the page, but it has ${await locator.count()}. It holds: ${listed(await widgetsOnPage(this))}.`, hint: 'In the builder this counts the page in its preview; outside, the page the browser shows.' });
 });
 
@@ -495,7 +495,7 @@ Then(/^the "([^"]*)" widget should( not)* show "([^"]*)"$/, async function (name
     const texts = await locator.allInnerTexts();
     const has = texts.some((t) => wanted.test(clean(t)));
     return notCase ? !has : has;
-  }, 10000);
+  }, WAITS.step);
   if (!ok) {
     const texts = await locator.allInnerTexts();
     throw friendly({
@@ -526,7 +526,7 @@ Then(/^the "([^"]*)" widget should have "([^"]*)" set to "([^"]*)"$/, async func
       return chain.map((e) => getComputedStyle(e).getPropertyValue(prop).trim());
     }, property);
     return seen.some((v) => same(v, value));
-  }, 5000);
+  }, WAITS.lookup);
   if (!ok) throw friendly({ message: `Expected the "${name}" widget to have ${property} "${value}", but it has ${listed(seen)}.`, hint: 'The value is the one the browser computes ("center", "700", "rgb(255, 0, 0)").' });
 });
 
@@ -549,14 +549,14 @@ When(/^(?:I |we )*(duplicate|delete) the "([^"]*)" widget(?: with "([^"]*)")?$/,
   await widget.click({ button: 'right' });
   const item = this.page.locator(`.elementor-context-menu-list__item-${action}:visible`).first();
   try {
-    await item.waitFor({ state: 'visible', timeout: 5000 });
+    await item.waitFor({ state: 'visible', timeout: WAITS.lookup });
   } catch (err) {
     const items = await this.page.locator('.elementor-context-menu-list__item:visible').allInnerTexts();
     throw friendly({ message: `The menu of the "${name}" widget has no "${action}". It lists: ${listed(items.map((i) => i.split('\n')[0]))}.`, cause: err, hint: 'The menu opens with a right click on the widget in the page.' });
   }
   await item.click();
   const wanted = action === 'duplicate' ? before + 1 : before - 1;
-  if (!(await eventually(async () => (await locator.count()) === wanted, 10000))) {
+  if (!(await eventually(async () => (await locator.count()) === wanted, WAITS.step))) {
     throw friendly({ message: `After "${action}", expected ${wanted} "${name}" widget(s), but the page has ${await locator.count()}.`, hint: 'The builder may have shown a dialog; look at the screenshot.' });
   }
 });
@@ -581,7 +581,7 @@ When(/^(?:I |we )*(undo|redo) the last change in the (?:page )?builder$/, async 
   if (same(await panelTitle(this), 'History')) await openWidgetsPanel(this);
   await this.page.locator('#elementor-panel-header-title').click().catch(() => {});
   await this.page.keyboard.press(action === 'undo' ? 'ControlOrMeta+z' : 'ControlOrMeta+Shift+z');
-  if (!(await eventually(async () => (await undone()) !== before, 5000))) {
+  if (!(await eventually(async () => (await undone()) !== before, WAITS.lookup))) {
     throw friendly({ message: `The builder did not ${action} anything: its history is as it was.`, hint: action === 'undo' ? 'There may be nothing left to undo.' : 'Only an undone action can be redone.' });
   }
 });
@@ -601,7 +601,7 @@ Then(/^the builder history should( not)* list "([^"]*)"$/, async function (notCa
   await requireBuilder(this);
   if (!same(await panelTitle(this), 'History')) await topBar(this).getByRole('button', { name: 'History' }).click();
   const items = panel(this).locator('.elementor-history-item');
-  await eventually(async () => (await items.count()) > 0, 5000);
+  await eventually(async () => (await items.count()) > 0, WAITS.lookup);
   // The builder marks an undone action "applied" (it is applied backwards) and greys it out; the others count.
   const all = await items.evaluateAll((els) => els.map((e) => ({ text: e.innerText.replace(/\s+/g, ' ').trim(), applied: !e.classList.contains('elementor-history-item-applied') })));
   const has = all.some((i) => i.applied && same(i.text, action));
@@ -632,8 +632,8 @@ When(/^(?:I |we )*switch the (?:page )?builder to the "([^"]*)" view$/, async fu
     throw friendly({ message: `The builder has no "${device}" view. It offers: ${listed(names)}.`, hint: 'The views are the device buttons in the middle of the top bar.' });
   }
   await tab.click();
-  await eventually(async () => (await tab.getAttribute('aria-selected')) === 'true', 5000);
-  await this.page.waitForFunction(() => !document.body.classList.contains('e-is-device-mode-transitioning'), null, { timeout: 5000 }).catch(() => {});
+  await eventually(async () => (await tab.getAttribute('aria-selected')) === 'true', WAITS.lookup);
+  await this.page.waitForFunction(() => !document.body.classList.contains('e-is-device-mode-transitioning'), null, { timeout: WAITS.lookup }).catch(() => {});
 });
 
 /**
@@ -654,7 +654,7 @@ Then(/^the (?:page )?builder should show the "([^"]*)" view$/, async function (d
   const ok = await eventually(async () => {
     label = clean(await selected.first().getAttribute('aria-label').catch(() => ''));
     return label.toLowerCase().startsWith(clean(device).toLowerCase());
-  }, 5000);
+  }, WAITS.lookup);
   if (!ok) throw friendly({ message: `Expected the builder to show the "${device}" view, but it shows "${label}".`, hint: 'Switch with: When I switch the builder to the "Tablet" view.' });
   const max = (label.match(/up to (\d+)px/i) || [])[1];
   if (max) {
@@ -680,7 +680,7 @@ Then(/^the (?:page )?builder should show the "([^"]*)" view$/, async function (d
 When(/^(?:I |we )*open the page settings in the (?:page )?builder$/, async function () {
   await requireBuilder(this);
   await topBar(this).getByRole('button', { name: 'Page Settings' }).click();
-  if (!(await eventually(async () => same(await panelTitle(this), 'Page Settings'), 10000))) {
+  if (!(await eventually(async () => same(await panelTitle(this), 'Page Settings'), WAITS.step))) {
     throw friendly({ message: `The page settings did not open: the panel shows "${await panelTitle(this)}".`, hint: 'The button is in the top bar, beside "History".' });
   }
 });
@@ -702,14 +702,14 @@ When(/^(?:I |we )*open the (?:"([^"]*)" )?site settings in the (?:page )?builder
     await builderMenu(this, 'Site Settings');
   }
   const items = panel(this).locator('.elementor-panel-menu-item');
-  if (!(await eventually(async () => (await items.count()) > 0, WAIT))) {
+  if (!(await eventually(async () => (await items.count()) > 0, WAITS.page))) {
     throw friendly({ message: `The site settings did not open: the panel shows "${await panelTitle(this)}".`, hint: 'They open from the menu of the logo at the left of the top bar.' });
   }
   if (supplied(part)) {
     const item = items.filter({ hasText: namePattern(part) }).first();
     if (!(await item.count())) throw friendly({ message: `The site settings have no "${part}". They list: ${listed(await items.allInnerTexts())}.`, hint: 'Write the part as the site settings list it.' });
     await item.click();
-    await eventually(async () => (await panel(this).locator('.elementor-control:visible').count()) > 0, 10000);
+    await eventually(async () => (await panel(this).locator('.elementor-control:visible').count()) > 0, WAITS.step);
   }
 });
 
@@ -727,7 +727,7 @@ When(/^(?:I |we )*open the (?:"([^"]*)" )?site settings in the (?:page )?builder
 Then(/^the global colors should( not)* include "([^"]*)"(?: with the value "([^"]*)")?$/, async function (notCase, name, value) {
   await requireBuilder(this);
   const rows = panel(this).locator('.elementor-repeater-fields:visible');
-  await eventually(async () => (await rows.count()) > 0, 10000);
+  await eventually(async () => (await rows.count()) > 0, WAITS.step);
   const colors = await rows.evaluateAll((rs) => rs.map((r) => {
     const name = (r.querySelector('input[type="text"]') || {}).value || '';
     const shown = (r.innerText || '').match(/#[0-9a-f]{3,8}/i);
@@ -793,7 +793,7 @@ When(/^(?:I |we )*save the (?:page|post) as a draft in the (?:page )?builder$/, 
 Then(/^the (?:page )?builder should( not)* have unsaved changes$/, async function (notCase) {
   await requireBuilder(this);
   const changed = () => this.page.evaluate(() => Boolean(window.elementor.saver.isEditorChanged()));
-  const ok = await eventually(async () => (await changed()) === !notCase, 10000);
+  const ok = await eventually(async () => (await changed()) === !notCase, WAITS.step);
   if (!ok) {
     throw friendly({
       message: notCase ? 'Expected nothing left to save, but the builder holds changes it has not saved.' : 'Expected changes to save, but the builder holds none.',
@@ -818,7 +818,7 @@ Then(/^the (?:page|post) should be "([^"]*)" in the (?:page )?builder$/, async f
   const ok = await eventually(async () => {
     now = await this.page.evaluate(() => { const s = window.elementor.documents.getCurrent().config.status; return (s && (s.label || s.value)) || ''; });
     return same(now, status);
-  }, 10000);
+  }, WAITS.step);
   if (!ok) throw friendly({ message: `Expected the page to be "${status}" in the builder, but it is "${now}".`, hint: 'The status changes when the page is published or saved as a draft.' });
 });
 
@@ -836,7 +836,7 @@ Then(/^(?:I |we )*should see the (?:page )?builder message "([^"]*)"$/, async fu
   await requireBuilder(this);
   const wanted = new RegExp(clean(text).split(' ').map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), 'i');
   const messages = this.page.locator('[role="alert"], #elementor-toast, .elementor-toast');
-  const ok = await eventually(async () => (await messages.allInnerTexts()).some((t) => wanted.test(clean(t))), 10000);
+  const ok = await eventually(async () => (await messages.allInnerTexts()).some((t) => wanted.test(clean(t))), WAITS.step);
   if (!ok) throw friendly({ message: `Expected the builder message "${text}". It shows: ${listed(await messages.allInnerTexts())}.`, hint: 'The message shows for a few seconds after the action.' });
 });
 
@@ -854,12 +854,12 @@ Then(/^(?:I |we )*should see the (?:page )?builder message "([^"]*)"$/, async fu
 Then(/^the preview of the changes should( not)* show "([^"]*)"$/, async function (notCase, text) {
   await requireBuilder(this);
   const [tab] = await Promise.all([
-    this.page.context().waitForEvent('page', { timeout: WAIT }),
+    this.page.context().waitForEvent('page', { timeout: WAITS.page }),
     topBar(this).getByRole('button', { name: 'Preview Changes' }).click(),
   ]);
   try {
-    await tab.waitForLoadState('domcontentloaded', { timeout: WAIT });
-    await tab.locator('[data-elementor-type]').first().waitFor({ state: 'attached', timeout: WAIT });
+    await tab.waitForLoadState('domcontentloaded', { timeout: WAITS.page });
+    await tab.locator('[data-elementor-type]').first().waitFor({ state: 'attached', timeout: WAITS.page });
     const wanted = new RegExp(clean(text).split(' ').map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), 'i');
     const body = clean(await tab.locator('body').innerText());
     if (!notCase && !wanted.test(body)) throw friendly({ message: `Expected the preview of the changes to show "${text}". It shows: "${body.slice(0, 300)}".`, hint: `The preview opened ${tab.url()}.` });

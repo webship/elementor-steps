@@ -6,7 +6,7 @@
 
 const { Then } = require('@cucumber/cucumber');
 const { friendly } = require('webship-js/tests/step-definitions/webship');
-const { navigate, listed, clean, eventually } = require('./elementor-helpers');
+const { navigate, listed, clean, eventually, WAITS } = require('./elementor-helpers');
 const { findByTitle } = require('./elementor-editor.steps');
 
 /**
@@ -44,7 +44,7 @@ Then(/^the (?:page )?builder should be refused for the (page|post) "([^"]*)"$/, 
   const id = await findByTitle(this, type, title);
   await navigate(this, `/wp-admin/post.php?post=${id}&action=elementor`);
   const loaded = async () => /action=elementor/.test(this.page.url()) && (await this.page.locator('#elementor-preview-iframe').count()) > 0;
-  if (await eventually(loaded, 3000)) throw friendly({ message: `Expected the builder to be refused for the ${type} "${title}", but it opened (${this.page.url()}).`, hint: 'The role manager keeps a role out ("No access to editor"); an account may also lack the right to edit the content.' });
+  if (await eventually(loaded, WAITS.brief)) throw friendly({ message: `Expected the builder to be refused for the ${type} "${title}", but it opened (${this.page.url()}).`, hint: 'The role manager keeps a role out ("No access to editor"); an account may also lack the right to edit the content.' });
 });
 
 /**

@@ -20,6 +20,7 @@ const {
   eventually,
   kindSelector,
   widgetsOnPage,
+  WAITS, COUNTER_DEFAULT_DURATION,
 } = require('./elementor-helpers');
 
 /** The text as a whitespace-tolerant, case-insensitive pattern ("contains"). */
@@ -79,7 +80,7 @@ async function oneTab(world, name) {
 When(/^(?:I |we )*open the "([^"]*)" tab of the page$/, async function (name) {
   const tab = await oneTab(this, name);
   await tab.click();
-  if (!(await eventually(async () => (await tab.getAttribute('aria-selected')) === 'true', 5000))) {
+  if (!(await eventually(async () => (await tab.getAttribute('aria-selected')) === 'true', WAITS.lookup))) {
     throw friendly({ message: `The "${name}" tab was clicked but is not selected.`, hint: 'A tab shows it is open with aria-selected="true".' });
   }
 });
@@ -101,7 +102,7 @@ Then(/^the "([^"]*)" tab should( not)* be open$/, async function (name, notCase)
     const id = await tab.getAttribute('aria-controls');
     return !id || this.page.locator(`[id="${id}"]`).isVisible();
   };
-  const ok = await eventually(async () => (await isOpen()) === !notCase, 5000);
+  const ok = await eventually(async () => (await isOpen()) === !notCase, WAITS.lookup);
   if (!ok) {
     const open = await tabsOf(this).evaluateAll((ts) => ts.filter((t) => t.getAttribute('aria-selected') === 'true').map((t) => t.textContent));
     throw friendly({ message: notCase ? `Expected the "${name}" tab not to be open, but it is.` : `Expected the "${name}" tab to be open, but the open tab is ${listed(open)}.`, hint: 'Open a tab with: When I open the "Features" tab.' });
@@ -126,7 +127,7 @@ Then(/^the open tab should( not)* show "([^"]*)"$/, async function (notCase, tex
     return texts;
   };
   let texts = [];
-  const ok = await eventually(async () => { texts = await read(); return texts.some((t) => wanted.test(t)) === !notCase; }, 5000);
+  const ok = await eventually(async () => { texts = await read(); return texts.some((t) => wanted.test(t)) === !notCase; }, WAITS.lookup);
   if (!ok) throw friendly({ message: notCase ? `Expected the open tab not to show "${text}", but it does.` : `Expected the open tab to show "${text}". It shows: ${listed(texts)}.`, hint: texts.length ? 'Only the panel of the selected tab counts.' : 'The page has no open tab.' });
 });
 
@@ -168,7 +169,7 @@ When(/^(?:I |we )*(open|close) the "([^"]*)" accordion item$/, async function (a
   const item = await oneItem(this, name);
   const want = action === 'open';
   if ((await itemOpen(item)) !== want) await item.locator('summary').first().click();
-  if (!(await eventually(async () => (await itemOpen(item)) === want, 5000))) {
+  if (!(await eventually(async () => (await itemOpen(item)) === want, WAITS.lookup))) {
     throw friendly({ message: `The "${name}" accordion item did not ${action}.`, hint: 'The title of an item opens and closes it; aria-expanded tells its state.' });
   }
 });
@@ -185,7 +186,7 @@ When(/^(?:I |we )*(open|close) the "([^"]*)" accordion item$/, async function (a
  */
 Then(/^the "([^"]*)" accordion item should( not)* be open(?: with "([^"]*)")?$/, async function (name, notCase, text) {
   const item = await oneItem(this, name);
-  if (!(await eventually(async () => (await itemOpen(item)) === !notCase, 5000))) {
+  if (!(await eventually(async () => (await itemOpen(item)) === !notCase, WAITS.lookup))) {
     throw friendly({ message: `Expected the "${name}" accordion item ${notCase ? 'to be closed' : 'to be open'}, but it is ${notCase ? 'open' : 'closed'}.`, hint: 'Open or close it with: When I open the "Returns" accordion item.' });
   }
   if (text && !notCase) {
@@ -219,13 +220,13 @@ Then(/^the counter "([^"]*)" should reach "([^"]*)"$/, async function (title, va
   await counter.scrollIntoViewIfNeeded();
   const number = counter.locator('.elementor-counter-number');
   const end = await number.getAttribute('data-to-value');
-  const duration = Number(await number.getAttribute('data-duration')) || 2000;
+  const duration = Number(await number.getAttribute('data-duration')) || COUNTER_DEFAULT_DURATION;
   const read = async () => clean((await counter.locator('.elementor-counter-number-wrapper').innerText()).replace(/\s+/g, ''));
   // Done counting: the number no longer changes and has reached its end value.
   await eventually(async () => {
     const shown = (await number.innerText()).replace(/[^\d.-]/g, '');
     return end === null || Number(shown) === Number(String(end).replace(/[^\d.-]/g, ''));
-  }, duration + 10000);
+  }, duration + WAITS.step);
   const shown = await read();
   if (!same(shown, value.replace(/\s+/g, ''))) throw friendly({ message: `Expected the counter "${title}" to reach "${value}", but it shows "${shown}".`, hint: `Its end value is ${end}; the prefix and the suffix count too.` });
 });
@@ -267,7 +268,7 @@ function alertsOf(world) {
  */
 Then(/^(?:I |we )*should( not)* see the "([^"]*)" alert box$/, async function (notCase, title) {
   const alert = alertsOf(this).filter({ hasText: contains(title) });
-  const ok = await eventually(async () => ((await alert.filter({ visible: true }).count()) > 0) === !notCase, 5000);
+  const ok = await eventually(async () => ((await alert.filter({ visible: true }).count()) > 0) === !notCase, WAITS.lookup);
   if (!ok) {
     const shown = await alertsOf(this).filter({ visible: true }).locator('.elementor-alert-title').allInnerTexts();
     throw friendly({ message: notCase ? `Expected no alert "${title}", but the page shows it.` : `Expected the alert "${title}". The page shows: ${listed(shown)}.`, hint: 'A dismissed alert stays hidden until the page loads again.' });
@@ -292,7 +293,7 @@ When(/^(?:I |we )*dismiss the "([^"]*)" alert box$/, async function (title) {
   const button = alert.getByRole('button', { name: /dismiss/i });
   if (!(await button.count())) throw friendly({ message: `The alert "${title}" has no button to dismiss it.`, hint: 'The alert widget shows the button unless its "Dismiss Icon" is turned off.' });
   await button.click();
-  await alert.waitFor({ state: 'hidden', timeout: 5000 });
+  await alert.waitFor({ state: 'hidden', timeout: WAITS.lookup });
 });
 
 // ---------------------------------------------------------------------------

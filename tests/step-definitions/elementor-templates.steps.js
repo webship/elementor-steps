@@ -12,7 +12,7 @@
 const { When, Then } = require('@cucumber/cucumber');
 const { friendly } = require('webship-js/tests/step-definitions/webship');
 const {
-  WAIT,
+  WAITS,
   settle,
   navigate,
   clean,
@@ -41,7 +41,7 @@ async function requireLibrary(world) {
 
 /** Wait for the library's own loading screen to be gone. */
 async function libraryLoaded(world) {
-  await library(world).locator('#elementor-template-library-loading:visible, .elementor-loader-wrapper:visible').first().waitFor({ state: 'hidden', timeout: WAIT }).catch(() => {});
+  await library(world).locator('#elementor-template-library-loading:visible, .elementor-loader-wrapper:visible').first().waitFor({ state: 'hidden', timeout: WAITS.page }).catch(() => {});
 }
 
 /** The rows of the site's saved templates in the library. */
@@ -63,10 +63,10 @@ async function templateNames(world) {
 async function siteTemplatesListed(world) {
   await libraryLoaded(world);
   const listedNow = async () => (await templateRows(world).count()) > 0;
-  if (await eventually(listedNow, 5000)) return;
+  if (await eventually(listedNow, WAITS.lookup)) return;
   await library(world).getByRole('button', { name: 'Sync Library' }).click();
   await libraryLoaded(world);
-  await eventually(listedNow, WAIT);
+  await eventually(listedNow, WAITS.page);
 }
 
 /**
@@ -86,11 +86,11 @@ When(/^(?:I |we )*save the (?:page|post) as a template named "([^"]*)"$/, async 
   const entry = await saveOptions(this, 'Save as Template');
   await entry.click();
   const field = library(this).getByPlaceholder('Give your template a name');
-  await field.waitFor({ state: 'visible', timeout: WAIT });
+  await field.waitFor({ state: 'visible', timeout: WAITS.page });
   await field.fill(name);
   const site = library(this).locator('input[value="local"]');
   if (await site.count()) await site.check();
-  const answer = this.page.waitForResponse((r) => r.url().includes('admin-ajax.php') && /save_template/.test(r.request().postData() || ''), { timeout: WAIT });
+  const answer = this.page.waitForResponse((r) => r.url().includes('admin-ajax.php') && /save_template/.test(r.request().postData() || ''), { timeout: WAITS.page });
   await library(this).locator('form').getByRole('button', { name: /^Save$/ }).last().click();
   const response = await answer;
   let body = null;
@@ -118,7 +118,7 @@ When(/^(?:I |we )*open the template library in the (?:page )?builder$/, async fu
   await button.scrollIntoViewIfNeeded();
   await button.click();
   try {
-    await library(this).waitFor({ state: 'visible', timeout: WAIT });
+    await library(this).waitFor({ state: 'visible', timeout: WAITS.page });
   } catch (err) {
     throw friendly({ message: 'The template library did not open.', cause: err, hint: 'The folder button sits in the "Drag widget here" area at the end of the page.' });
   }
@@ -142,7 +142,7 @@ When(/^(?:I |we )*open the "([^"]*)" tab of the template library$/, async functi
     throw friendly({ message: `The template library has no "${name}" tab. It has: ${listed(await library(this).getByRole('tab').allInnerTexts())}.`, hint: 'The tabs are at the top of the library.' });
   }
   await tab.first().click();
-  await eventually(async () => (await tab.first().getAttribute('aria-selected')) === 'true' || (await tab.first().evaluate((t) => t.classList.contains('elementor-active'))), 5000);
+  await eventually(async () => (await tab.first().getAttribute('aria-selected')) === 'true' || (await tab.first().evaluate((t) => t.classList.contains('elementor-active'))), WAITS.lookup);
   if (same(name, 'Templates')) await siteTemplatesListed(this);
 });
 
@@ -186,13 +186,13 @@ When(/^(?:I |we )*insert the template "([^"]*)"$/, async function (name) {
   await row.locator('.elementor-template-library-template-insert, button:has-text("Insert")').first().click();
   // A page template asks whether its page settings come along; the page keeps its own.
   const question = this.page.locator('.dialog-widget:visible').filter({ hasText: /settings/i }).first();
-  if (await eventually(async () => (await question.count()) > 0 || !(await library(this).isVisible()), 5000) && await question.count()) {
+  if (await eventually(async () => (await question.count()) > 0 || !(await library(this).isVisible()), WAITS.lookup) && await question.count()) {
     await question.getByRole('button', { name: /^No$/i }).or(question.locator('.dialog-cancel')).first().click();
   }
-  if (!(await eventually(async () => (await preview(this).locator('[data-widget_type]').count()) > before, WAIT))) {
+  if (!(await eventually(async () => (await preview(this).locator('[data-widget_type]').count()) > before, WAITS.page))) {
     throw friendly({ message: `The template "${name}" was inserted, but the page holds no new widget. It holds: ${listed(await widgetsOnPage(this))}.`, hint: 'An empty template inserts nothing.' });
   }
-  await library(this).waitFor({ state: 'hidden', timeout: WAIT }).catch(() => {});
+  await library(this).waitFor({ state: 'hidden', timeout: WAITS.page }).catch(() => {});
 });
 
 /**
@@ -207,7 +207,7 @@ When(/^(?:I |we )*insert the template "([^"]*)"$/, async function (name) {
 When(/^(?:I |we )*close the template library$/, async function () {
   await requireLibrary(this);
   await library(this).getByRole('button', { name: 'Close' }).first().click();
-  await library(this).waitFor({ state: 'hidden', timeout: WAIT });
+  await library(this).waitFor({ state: 'hidden', timeout: WAITS.page });
 });
 
 /**

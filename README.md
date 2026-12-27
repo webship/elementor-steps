@@ -108,6 +108,11 @@ module.exports = {
       launchUrl: process.env.LAUNCH_URL || 'https://elementorsteps.ddev.site',
       // The waits webship-js adds around each page, scenario and step (milliseconds).
       minWaitTime: { page: 3000, before_scenario: 0, after_scenario: 0, before_step: 0, after_step: 0 },
+      // The wait lengths of webship-js's waitBudget(), in milliseconds: lookup, step and page (WEBSHIP_WAIT_<KIND> wins).
+      timeouts: { lookup: 5000, step: 10000, page: 30000 },
+      // The pack's own short lengths (milliseconds): glance, a dialog the builder shows only sometimes (a promotion,
+      // the "Take Over" question); brief, a second look before a step decides. ELEMENTOR_WAIT_<NAME> wins.
+      elementor: { waits: { glance: 1500, brief: 3000 } },
       // Not faults of the site: Chromium's "Permissions policy violation: unload is not allowed" on the classic
       // administration screens, the template library's "Not connected" (the cloud templates need an account at the
       // vendor), and the 403 of a route of the builder only an administrator may read (global-classes/usage).
@@ -188,6 +193,7 @@ In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (con
 
 The builder is heavy: a panel on the left, a top bar and the page itself in a frame. The steps find everything the way a person does, and wait on the builder's own signals, never on the clock:
 
+- **How long:** every wait is a ceiling from configuration: webship-js's lengths (`worldParameters.timeouts`: lookup, step, page) and the pack's own short ones (`worldParameters.elementor.waits`: `glance` for a dialog the builder shows only sometimes, `brief` for a second look); `WEBSHIP_WAIT_<KIND>` and `ELEMENTOR_WAIT_<NAME>` win. The pack needs webship-js 2.0.23 or later.
 - **Loaded:** the builder's loading screen hidden, its panel's loader gone, and its document ready (the same signals its own end-to-end tests wait on).
 - **A widget** is named as the widgets panel names it ("Heading", "Text Editor", "Progress Bar"); in the page it is the element whose `data-widget_type` names that kind, in the builder's frame and on the page a visitor sees. Two widgets of a name (a plain one and one of the new kind) take the plain one unless the step names the group.
 - **Adding** drags the panel's widget onto the "Drag widget here" area at the end of the page and waits for the page to hold one more widget.

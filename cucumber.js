@@ -94,6 +94,11 @@ module.exports = {
         author: account('author', 'author', 'author@example.com'),
         contributor: account('contributor', 'contributor', 'contributor@example.com'),
       },
+      // The wait lengths of webship-js's waitBudget(), in milliseconds: lookup, step and page (WEBSHIP_WAIT_<KIND> wins).
+      timeouts: { lookup: 5000, step: 10000, page: 30000 },
+      // The pack's own short lengths (milliseconds): glance, a dialog the builder shows only sometimes (a promotion,
+      // the "Take Over" question); brief, a second look before a step decides. ELEMENTOR_WAIT_<NAME> wins.
+      elementor: { waits: { glance: 1500, brief: 3000 } },
       minWaitTime: {
         page: 3000,
         before_scenario: 0,
