@@ -20,7 +20,8 @@
 //   - the save: the answer of the builder's save request, and the main button
 //     of the top bar, which is disabled while nothing is left to save.
 
-const { friendly } = require('webship-js/tests/step-definitions/webship');
+const { Before } = require('@cucumber/cucumber');
+const { friendly, waitBudget, readUntil } = require('webship-js/tests/step-definitions/webship');
 const {
   budget,
   settle,
@@ -31,7 +32,37 @@ const {
   restRequest,
 } = require('@webship-js/wordpress-steps/tests/step-definitions/wordpress-helpers');
 
-const WAIT = 30000;
+// The World of the scenario that runs now, for the configured lengths of the waits.
+let current = null;
+Before(function () {
+  current = this;
+});
+
+/**
+ * A short length of the pack's own (worldParameters.elementor.waits.<name> of cucumber.js, in milliseconds; the env
+ * var ELEMENTOR_WAIT_<NAME> wins), else webship-js's lookup length.
+ */
+function packWait(name) {
+  const fromEnv = Number(process.env[`ELEMENTOR_WAIT_${name.toUpperCase()}`]);
+  const params = current && current.parameters && current.parameters.elementor;
+  const fromConfig = Number(params && params.waits && params.waits[name]);
+  return fromEnv > 0 ? fromEnv : fromConfig > 0 ? fromConfig : waitBudget(current, 'lookup');
+}
+
+// The lengths of the waits (milliseconds), each a ceiling, not a pause, and each from configuration, read for the
+// scenario that runs now: `lookup`, `step` and `page` are webship-js's waitBudget lengths (WEBSHIP_WAIT_<KIND>, then
+// worldParameters.timeouts.<kind>); `glance` (a dialog the builder shows only sometimes, a promotion) and `brief` (a
+// second look before a step decides) are the pack's own (worldParameters.elementor.waits).
+const WAITS = {
+  get glance() { return packWait('glance'); },
+  get brief() { return packWait('brief'); },
+  get lookup() { return waitBudget(current, 'lookup'); },
+  get step() { return waitBudget(current, 'step'); },
+  get page() { return waitBudget(current, 'page'); },
+};
+
+// Elementor's own default length of a counter's count, when the widget names none (its data-duration).
+const COUNTER_DEFAULT_DURATION = 2000;
 
 // ---------------------------------------------------------------------------
 // Text
@@ -70,15 +101,14 @@ function namePattern(name) {
   return new RegExp(`^\\s*${clean(name).split(' ').map(escapeRegExp).join('\\s+')}\\s*$`, 'i');
 }
 
-/** Poll a function until it returns a truthy value, or return the last value after `timeout` ms. */
-async function eventually(fn, timeout = 10000, every = 200) {
-  const end = Date.now() + timeout;
-  let value = await fn();
-  while (!value && Date.now() < end) {
-    await new Promise((r) => setTimeout(r, every));
-    value = await fn();
-  }
-  return value;
+/**
+ * Read a function until it returns a truthy value, or return the last value after `timeout` ms (the step length by
+ * default; 0 reads once): webship-js's readUntil, bounded by the step's time limit. A read that throws counts as "not yet".
+ */
+async function eventually(fn, timeout) {
+  // A length of 0 reads once (a check of the page as it is now).
+  if (timeout === 0) return fn();
+  return readUntil(current, fn, Boolean, timeout > 0 ? timeout : WAITS.step);
 }
 
 // ---------------------------------------------------------------------------
@@ -184,11 +214,11 @@ async function requireBuilder(world) {
 async function waitForBuilder(world) {
   const { page } = world;
   try {
-    await page.waitForSelector('#elementor-preview-iframe', { state: 'attached', timeout: WAIT });
-    await page.waitForSelector('#elementor-loading', { state: 'hidden', timeout: WAIT });
-    await page.waitForSelector('.elementor-panel-loading', { state: 'detached', timeout: WAIT });
-    await page.waitForFunction(() => Boolean(window.elementor && window.elementor.getContainer && window.elementor.getContainer('document')), null, { timeout: WAIT });
-    await preview(world).locator('body').waitFor({ state: 'attached', timeout: WAIT });
+    await page.waitForSelector('#elementor-preview-iframe', { state: 'attached', timeout: WAITS.page });
+    await page.waitForSelector('#elementor-loading', { state: 'hidden', timeout: WAITS.page });
+    await page.waitForSelector('.elementor-panel-loading', { state: 'detached', timeout: WAITS.page });
+    await page.waitForFunction(() => Boolean(window.elementor && window.elementor.getContainer && window.elementor.getContainer('document')), null, { timeout: WAITS.page });
+    await preview(world).locator('body').waitFor({ state: 'attached', timeout: WAITS.page });
   } catch (err) {
     throw friendly({
       message: `The page builder did not finish loading at ${page.url()}.`,
@@ -210,14 +240,14 @@ async function waitForBuilder(world) {
  *
  * @param {object} world
  */
-async function dismissPromotion(world, wait = 1500) {
+async function dismissPromotion(world, wait = WAITS.glance) {
   const dialog = world.page.locator('.MuiDialog-root [role="dialog"]:visible').first();
   if (!(await eventually(async () => (await dialog.count()) > 0, wait))) return;
   const close = dialog.getByRole('button', { name: /^close$/i }).first();
   if (!(await close.count())) return;
   const heading = clean(await dialog.locator('h1, h2, h3, h4, h5, h6').first().innerText().catch(() => '')).slice(0, 80);
   await close.click();
-  await dialog.waitFor({ state: 'hidden', timeout: WAIT }).catch(() => {});
+  await dialog.waitFor({ state: 'hidden', timeout: WAITS.page }).catch(() => {});
   console.warn(`[elementor-steps] The builder showed a promotion ("${heading}"); it was closed.`);
 }
 
@@ -233,11 +263,11 @@ async function dismissPromotion(world, wait = 1500) {
  */
 async function takeOver(world) {
   const dialog = world.page.locator('.dialog-confirm-widget:visible').filter({ hasText: /currently editing/i }).first();
-  if (!(await eventually(async () => (await dialog.count()) > 0, 1500))) return;
+  if (!(await eventually(async () => (await dialog.count()) > 0, WAITS.glance))) return;
   const text = clean(await dialog.innerText()).slice(0, 160);
   await dialog.getByRole('button', { name: /^Take Over$/i }).click();
-  await dialog.waitFor({ state: 'hidden', timeout: WAIT }).catch(() => {});
-  await world.page.waitForSelector('#elementor-loading', { state: 'hidden', timeout: WAIT }).catch(() => {});
+  await dialog.waitFor({ state: 'hidden', timeout: WAITS.page }).catch(() => {});
+  await world.page.waitForSelector('#elementor-loading', { state: 'hidden', timeout: WAITS.page }).catch(() => {});
   console.warn(`[elementor-steps] The builder said: "${text}" The page was taken over.`);
 }
 
@@ -273,7 +303,7 @@ async function builderMenu(world, item) {
   await topBar(world).locator('button').first().click();
   const entry = page.getByRole('menuitem', { name: namePattern(item) });
   try {
-    await entry.first().waitFor({ state: 'visible', timeout: 5000 });
+    await entry.first().waitFor({ state: 'visible', timeout: WAITS.lookup });
   } catch (err) {
     const items = await page.getByRole('menuitem').allInnerTexts();
     await page.keyboard.press('Escape');
@@ -288,7 +318,7 @@ async function saveOptions(world, item) {
   await topBar(world).getByRole('button', { name: 'Save Options' }).click();
   const entry = page.getByRole('menuitem', { name: namePattern(item) });
   try {
-    await entry.first().waitFor({ state: 'visible', timeout: 5000 });
+    await entry.first().waitFor({ state: 'visible', timeout: WAITS.lookup });
   } catch (err) {
     const items = await page.getByRole('menuitem').allInnerTexts();
     await page.keyboard.press('Escape');
@@ -335,7 +365,7 @@ async function widgetsOnPage(world) {
 async function oneWidget(world, name, text) {
   const { locator } = await widgets(world, name, text);
   try {
-    await locator.first().waitFor({ state: 'attached', timeout: 10000 });
+    await locator.first().waitFor({ state: 'attached', timeout: WAITS.step });
   } catch (err) {
     throw friendly({
       message: `Expected a "${name}" widget${supplied(text) ? ` that shows "${text}"` : ''} on the page. It holds: ${listed(await widgetsOnPage(world))}.`,
@@ -363,7 +393,7 @@ async function control(world, label) {
   const controls = panel(world).locator('.elementor-control:visible').filter({
     has: world.page.locator('.elementor-control-title, label.elementor-control-title', { hasText: namePattern(label) }),
   });
-  if (await eventually(async () => (await controls.count()) > 0, 5000)) return controls.first();
+  if (await eventually(async () => (await controls.count()) > 0, WAITS.lookup)) return controls.first();
   const labels = await panel(world).locator('.elementor-control:visible .elementor-control-title').allInnerTexts();
   throw friendly({
     message: `The panel shows no "${label}" control. It shows: ${listed(labels)}.`,
@@ -399,7 +429,7 @@ function isSaveResponse(response) {
  */
 async function saveWith(world, action, what) {
   const { page } = world;
-  const answer = page.waitForResponse(isSaveResponse, { timeout: WAIT });
+  const answer = page.waitForResponse(isSaveResponse, { timeout: WAITS.page });
   await action();
   let response;
   try {
@@ -413,7 +443,7 @@ async function saveWith(world, action, what) {
   if (!saved || !saved.success) {
     throw friendly({ message: `The builder could not ${what}: HTTP ${response.status()}, ${JSON.stringify(saved || body).slice(0, 300)}.`, hint: 'The account may not be allowed to publish (an author publishes posts, a contributor only submits them), or the session ended.' });
   }
-  await eventually(async () => !(await page.evaluate(() => window.elementor && window.elementor.saver && window.elementor.saver.isSaving)), 10000);
+  await eventually(async () => !(await page.evaluate(() => window.elementor && window.elementor.saver && window.elementor.saver.isSaving)), WAITS.step);
   return saved.data;
 }
 
@@ -442,7 +472,9 @@ async function removeMade(world) {
 }
 
 module.exports = {
-  WAIT,
+  get WAIT() { return WAITS.page; },
+  WAITS,
+  COUNTER_DEFAULT_DURATION,
   WIDGET_KINDS,
   budget,
   settle,
