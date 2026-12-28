@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/elementor-steps",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cucumber step definitions for sites built with the Elementor page builder on WordPress (the free plugin), a plugin for webship-js (Playwright and Cucumber): opening a page in the builder, the widgets panel (search, add by dragging into the page, select, the Content, Style and Advanced tabs and their controls), duplicate and delete, undo and the history, the responsive modes, the page settings, saving a draft, publishing and the preview, saved templates and the template library, the site settings, the role manager, and the front end of the free widgets (tabs, accordion, counter, progress bar, alert, icon list, image carousel). It brings @webship-js/wordpress-steps along for the login and the administration area.",
   "main": "tests/step-definitions/elementor-defaults.js",
   "files": [
@@ -62,11 +62,11 @@
     "@webship-js/wordpress-steps": "^2.3.2"
   },
   "peerDependencies": {
-    "webship-js": "^2.0.23"
+    "webship-js": "^2.0.25"
   },
   "devDependencies": {
     "tsx": "^4.23.0",
-    "webship-js": "^2.0.23"
+    "webship-js": "^2.0.25"
   },
   "overrides": {
     "@cucumber/cucumber": "^12"
